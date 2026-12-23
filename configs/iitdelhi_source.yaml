@@ -1,0 +1,30 @@
+inherit_from: "base.yaml"
+
+paths:
+  data_root: "./data/train_data"
+  output_root: "./outputs/earsynth_iitdelhi"
+
+data:
+  active_datasets: ["IITDelhi"]
+  ear_detector: "passthrough"
+  align: false
+  min_images_per_id: 5
+  max_images_per_id: null
+
+anchoring:
+  images_per_id: 8
+
+synthetic:
+  mode: "real_id_augment"
+  max_real_images_per_id_for_plan: 6
+  num_candidates_per_variant: 8
+  save_image_size: 224
+
+evaluation:
+  test_datasets: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+
+external_benchmark:
+  data_root: "./data/test_data"
+  dataset_keys: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+  embedding_batch_size: 4
+  cpu_fallback_on_oom: true

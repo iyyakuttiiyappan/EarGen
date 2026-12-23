@@ -1,0 +1,19 @@
+inherit_from: "v20_multidataset.yaml"
+
+paths:
+  output_root: "./outputs/earsynth_v21_protocol_study"
+
+external_benchmark:
+  output_subdir: "external_benchmark"
+  protocol_preset: "single_shot_strict"
+  data_root: "./data/test_data"
+  dataset_keys: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+  embedding_batch_size: 4
+  cpu_fallback_on_oom: true
+  use_side_model_for_canonicalization: true
+  side_model_min_confidence: 0.52
+  side_model_prediction_mode: "tta_consensus"
+  use_horizontal_flip_tta: true
+  force_horizontal_flip_tta_datasets: ["EarVN1", "UERC"]
+  quality_gate:
+    enabled: false

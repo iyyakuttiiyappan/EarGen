@@ -1,0 +1,42 @@
+inherit_from: "v19_multidataset.yaml"
+
+paths:
+  output_root: "./outputs/earsynth_v20_multidataset"
+
+side_classifier:
+  mirror_augment_dataset: true
+  epochs: 12
+  min_labeled_samples: 60
+  min_labeled_samples_per_class: 20
+
+external_benchmark:
+  data_root: "./data/test_data"
+  dataset_keys: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+  embedding_batch_size: 4
+  cpu_fallback_on_oom: true
+  use_side_model_for_canonicalization: true
+  side_model_min_confidence: 0.52
+  side_model_prediction_mode: "tta_consensus"
+  use_horizontal_flip_tta: true
+  force_horizontal_flip_tta_datasets: ["EarVN1", "UERC"]
+  gallery_selection: "quality_top"
+  probe_selection: "quality_next"
+  gallery_images_per_id: 2
+  probe_images_per_id: 4
+  gallery_images_per_id_by_dataset:
+    EarVN1: 4
+    AMI: 2
+    IITDelhi: 2
+    UERC: 6
+  probe_images_per_id_by_dataset:
+    EarVN1: 6
+    AMI: 3
+    IITDelhi: 3
+    UERC: 6
+  template_verification_enabled: true
+  quality_gate:
+    enabled: true
+    datasets: ["EarVN1", "UERC"]
+    top_fraction: 0.35
+    min_images_per_id: 3
+    max_images_per_id: 12

@@ -1,0 +1,14 @@
+inherit_from: "diffusion_img2img_realid_repro_earvn.yaml"
+
+paths:
+  output_root: "./outputs/earsynth_diffusion_img2img_realid_stage7strong"
+
+evaluation:
+  # The experiment root is seeded with the stronger EarVN Stage-2 encoder, then
+  # Stage 7 adapts it on the diffusion-generated filtered images.
+  init_from_stage2_encoder: true
+  prefer_stage2_if_no_internal_val_gain: true
+
+external_benchmark:
+  output_subdir: "external_benchmark"
+  protocol_preset: "latex_template_quality"

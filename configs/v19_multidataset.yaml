@@ -1,0 +1,82 @@
+inherit_from: "base.yaml"
+
+paths:
+  data_root: "./data"
+  output_root: "./outputs/earsynth_v19_multidataset"
+
+data:
+  active_datasets: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+  min_images_per_id: 3
+  max_images_per_id: 48
+  processed_max_images_per_id: 16
+  side_handling:
+    enabled: true
+    infer_from_path: true
+    split_identity_by_side: true
+    canonical_flip: true
+    canonical_target: "left"
+    require_known_side: false
+    unknown_side_policy: "keep"
+    min_images_per_identity_after_split: 2
+    auto_disable_if_low_known_side_fraction: true
+    min_known_side_fraction: 0.10
+  dataset_profiles:
+    EarVN1:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: null
+      align: false
+      processed_max_images_per_id: 24
+    AMI:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: '^(\d+)'
+      align: false
+      processed_max_images_per_id: null
+    IITDelhi:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: '^(\d+)'
+      align: false
+      processed_max_images_per_id: null
+    UERC:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: null
+      align: false
+      processed_max_images_per_id: 12
+
+encoder:
+  batch_size: 32
+  epochs: 28
+  lr: 0.015
+  model_selection_val_fraction: 0.10
+  model_selection_min_val_identities: 16
+  triplet_weight: 0.50
+
+side_classifier:
+  enabled: true
+  epochs: 10
+  min_labeled_samples: 80
+  min_labeled_samples_per_class: 24
+
+synthetic:
+  mode: "real_id_augment"
+  max_real_images_per_id_for_plan: 6
+  num_candidates_per_variant: 8
+
+evaluation:
+  test_datasets: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+
+external_benchmark:
+  data_root: "./test_data"
+  datasets:
+    EarVN1: "EarVN1.0"
+    AMI: "AMI"
+    IITDelhi: "IITDelhi"
+    UERC: "UERC"
+  dataset_keys: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+  embedding_batch_size: 4
+  cpu_fallback_on_oom: true
+  use_side_model_for_canonicalization: true
+  side_model_min_confidence: 0.55

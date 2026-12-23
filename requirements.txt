@@ -1,0 +1,29 @@
+# Versions used for the paper (Python 3.13, CUDA 13, one RTX 4090).
+torch==2.12.0
+torchvision==0.27.0
+diffusers==0.38.0
+transformers==5.9.0
+accelerate==1.13.0
+peft==0.21.2
+huggingface_hub==1.15.0
+safetensors>=0.4
+bitsandbytes==0.50.0      # 8-bit AdamW for EarGen training
+timm==1.0.27              # ResNet backbones of the encoders/verifiers
+numpy==2.4.4
+scipy==1.17.1
+scikit-learn==1.8.0
+scikit-image==0.26.0      # SSIM near-copy filter
+Pillow==12.2.0
+opencv-python==4.13.0.92
+albumentations==2.0.8
+imagehash==4.3.1          # pHash duplicate filter
+torch-fidelity==0.4.0     # FID / KID (Table 5)
+pytorch-msssim==1.0.0     # Vec2Ear baseline
+pyyaml==6.0.3
+omegaconf==2.4.0
+tqdm==4.67.3
+matplotlib==3.10.9
+pandas==3.0.3
+seaborn==0.13.2
+einops==0.8.2
+pytest==8.2.2

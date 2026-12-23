@@ -1,0 +1,33 @@
+inherit_from: "diffusion_repro_earvn.yaml"
+
+paths:
+  output_root: "./outputs/earsynth_diffusion_img2img_realid_earvn"
+
+synthetic:
+  # Real-ID target plan from the original reproduction, but images are produced
+  # by identity-conditioned diffusion img2img instead of augmentation-only code.
+  mode: "diffusion_img2img_real_id"
+  max_real_images_per_id_for_plan: 6
+
+diffusion:
+  batch_size: 1
+  gradient_accumulation_steps: 16
+  id_loss_max_samples_per_batch: 1
+  generation_image_size: 160
+  save_image_size: 224
+  img2img_strength: 0.08
+  img2img_seed_top_k: 1
+  seed_embedding_batch_size: 32
+  num_candidates_per_variant: 5
+  num_inference_steps: 50
+  guidance_scale: 5.5
+
+external_benchmark:
+  # Match the LaTeX template-quality table protocol for every model. The
+  # inherited pure-diffusion config used larger per-dataset overrides for the
+  # single-model rows; that made Stage-2/Stage-7 counts differ from the paper.
+  protocol_preset: "latex_template_quality"
+  gallery_images_per_id: 2
+  probe_images_per_id: 4
+  gallery_images_per_id_by_dataset: null
+  probe_images_per_id_by_dataset: null

@@ -1,0 +1,342 @@
+# EarSynth-ID base configuration
+
+paths:
+  data_root: "./data"
+  datasets:
+    EarVN1: "EarVN1"
+    AMI: "AMI"
+    IITDelhi: "IITDelhi"
+    UERC: "UERC"
+  output_root: "./outputs/earsynth"
+  synthetic_dataset: "SynEar_N"
+
+  processed_dir: "processed"
+  manifests_dir: "manifests"
+  checkpoints_dir: "checkpoints"
+  anchors_dir: "anchors"
+  generated_dir: "generated"
+  logs_dir: "logs"
+  plots_dir: "plots"
+  visualizations_dir: "visualizations"
+  verification_dir: "verification"
+  exports_dir: "exports"
+
+data:
+  active_datasets: ["EarVN1"]
+  image_size: 224
+  train_split: 0.80
+  holdout_split: 0.20
+  min_images_per_id: 5
+  max_images_per_id: null
+  processed_max_images_per_id: null
+  quality_rank_selection: true
+  seed: 42
+  num_workers: 4
+  ear_detector: "passthrough"
+  align: false
+
+  side_handling:
+    enabled: true
+    infer_from_path: true
+    split_identity_by_side: true
+    canonical_flip: true
+    canonical_target: "left"
+    require_known_side: false
+    unknown_side_policy: "keep"
+    min_images_per_identity_after_split: 2
+    auto_disable_if_low_known_side_fraction: true
+    min_known_side_fraction: 0.15
+
+  discovery:
+    strategy: "auto"              # auto | directory | flat_filename
+    filename_id_regex: null        # optional override, e.g. "^(\\d+)"
+    ignore_dirnames:
+      - "train"
+      - "test"
+      - "val"
+      - "validation"
+      - "images"
+      - "image"
+      - "cropped"
+      - "normalized"
+      - "normalised"
+      - "processed"
+
+  dataset_profiles:
+    EarVN1.0:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: null
+      align: false
+      processed_max_images_per_id: null
+    AMI:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: "^(\\d+)"
+      align: false
+    IITDelhi:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: "^(\\d+)"
+      align: false
+    UERC:
+      detector: "passthrough"
+      strategy: "auto"
+      filename_id_regex: null
+      align: false
+      processed_max_images_per_id: 12
+
+encoder:
+  backbone: "resnet50"
+  embedding_dim: 512
+  pretrained: true
+  arcface_scale: 64.0
+  arcface_margin: 0.50
+  batch_size: 32
+  samples_per_identity: 4
+  use_balanced_sampler: true
+  batches_per_epoch: null
+  epochs: 36
+  lr: 0.02
+  backbone_lr_scale: 0.20
+  projection_lr_scale: 1.0
+  arcface_lr_scale: 1.0
+  freeze_backbone_epochs: 1
+  model_selection_val_fraction: 0.12
+  model_selection_min_val_identities: 8
+  arcface_weight: 1.0
+  triplet_weight: 0.40
+  triplet_margin: 0.20
+  lr_schedule: "cosine"
+  weight_decay: 5.0e-4
+  warmup_epochs: 3
+  fp16: true
+  dp_enabled: false
+  dp_max_grad_norm: 1.0
+  dp_noise_multiplier: 1.1
+  dp_target_epsilon: 8.0
+  dp_target_delta: 1.0e-5
+
+
+side_classifier:
+  enabled: true
+  checkpoint_name: "side_classifier.pth"
+  image_size: 96
+  batch_size: 32
+  epochs: 8
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  width: 32
+  fp16: true
+  val_fraction: 0.20
+  min_labeled_samples: 40
+  min_labeled_samples_per_class: 16
+
+# Stage 3 uses this section for how many synthetic variants to plan per identity.
+anchoring:
+  anchor_strategy: "manifold_mixup"
+  num_synthetic_ids: 192
+  images_per_id: 8
+  tammes_iterations: 2000
+  tammes_lr: 0.01
+  exclusion_cosine_distance: 0.30
+  min_anchor_cosine_distance_to_real: 0.10
+  max_anchor_cosine_distance_to_real: 0.28
+  min_anchor_pairwise_cosine_distance: 0.08
+  manifold_mixup_components: 3
+  manifold_dirichlet_alpha: 1.0
+  manifold_noise_std: 0.02
+  manifold_max_trials: 50000
+  intra_id_epsilon: 0.02
+  intra_id_samples: 10
+  seed: 123
+
+# Recommended default: preserve labels by generating nuisance variations for the
+# real training identities instead of inventing brand-new synthetic identities.
+synthetic:
+  mode: "real_id_augment"      # real_id_augment | diffusion_anchor
+  seed: 123
+  min_source_images_per_id: 2
+  max_real_images_per_id_for_plan: 6
+  num_candidates_per_variant: 8
+  save_image_size: 224
+  identity_score_weight: 0.78
+  anchor_margin_weight: 0.14
+  visual_clarity_weight: 0.04
+  structure_similarity_weight: 0.04
+  augmentation:
+    rotation_limit: 5.0
+    translate_fraction: 0.015
+    scale_min: 0.98
+    scale_max: 1.02
+    perspective_fraction: 0.008
+    brightness_limit: 0.04
+    contrast_limit: 0.04
+    saturation_limit: 0.02
+    hue_shift_limit: 1.0
+    gaussian_noise_std: 0.004
+    gaussian_blur_p: 0.08
+    clahe_p: 0.05
+    sharpen_p: 0.15
+    jpeg_quality_min: 92
+    jpeg_quality_max: 99
+
+diffusion:
+  # Retained for the legacy diffusion_anchor mode.
+  base_model: "sd2-community/stable-diffusion-2-1-base"
+  base_model_fallbacks:
+    - "stabilityai/stable-diffusion-2-base"
+  base_model_local_dir: "./weights/sd2-community/stable-diffusion-2-1-base"
+  base_model_local_dir_fallbacks:
+    - "./weights/stable-diffusion-2-base"
+  local_files_only: false
+  cache_dir: null
+  huggingface_token_env: "HF_TOKEN"
+  id_proj_dim: 512
+  id_num_tokens: 8
+  batch_size: 8
+  gradient_accumulation_steps: 4
+  epochs: 12
+  lr: 2.0e-5
+  lr_schedule: "constant_with_warmup"
+  warmup_steps: 250
+  fp16: true
+  gradient_checkpointing: true
+  xformers: true
+  triplet_margin: 0.3
+  reconstruction_loss_weight: 1.0
+  identity_loss_weight: 1.0
+  identity_margin_loss_weight: 0.5
+  identity_margin: 0.10
+  id_loss_max_samples_per_batch: 4
+  id_dropout_prob: 0.1
+  attribute_prompts:
+    - "a single human ear biometric crop, one visible ear only, neutral background"
+    - "a close-up of one human ear, centered composition, realistic anatomy"
+    - "an ear biometric image, one clear ear only, natural lighting"
+    - "a tightly framed ear photograph, single ear only, high detail"
+  prompt_prefix: "single clear human ear, one visible ear only, tight crop, centered, anatomically correct, biometric-style close-up, no face"
+  prompt_suffix: "natural skin texture, sharp focus, realistic cartilage contours, clean background"
+  negative_prompt: "multiple ears, extra ears, duplicated ears, double ears, fused ears, repeated anatomy, deformed ear, malformed anatomy, extra lobes, second ear, full face, portrait, headshot, profile portrait, jewelry, earrings, hands, text, watermark, blur, low quality"
+  generation_image_size: 128
+  save_image_size: 224
+  num_candidates_per_variant: 5
+  target_identity_score_weight: 0.60
+  anchor_assignment_margin_weight: 0.25
+  visual_clarity_score_weight: 0.15
+  num_inference_steps: 50
+  guidance_scale: 5.5
+  seed: 0
+
+filtering:
+  intra_id_min_cosine: 0.58
+  inter_id_max_cosine: 0.58
+  min_target_identity_cosine: 0.54
+  min_anchor_assignment_margin: 0.07
+  min_single_ear_visual_score: 0.20
+  fid_threshold: null
+  phash_threshold: 4
+  mia_auc_threshold: 0.60
+  mia_shadow_models: 4
+  mia_epochs: 10
+  mia_attack_model: "mlp"
+  dp_retrain_max_rounds: 1
+  min_final_ids_for_evaluation: 2
+  min_final_images_for_evaluation: 8
+  rescue_keep_top_per_id: 4
+  rescue_min_target_identity_cosine: 0.46
+  rescue_min_anchor_assignment_margin: 0.02
+  rescue_min_single_ear_visual_score: 0.14
+  rescue_force_keep_best_if_still_empty: true
+
+evaluation:
+  backbone: "resnet50"
+  embedding_dim: 512
+  arcface_scale: 64.0
+  arcface_margin: 0.50
+  batch_size: 32
+  samples_per_identity: 4
+  use_balanced_sampler: true
+  batches_per_epoch: null
+  epochs: 8
+  lr: 0.0015
+  arcface_weight: 1.0
+  triplet_weight: 0.30
+  triplet_margin: 0.20
+  backbone_lr_scale: 0.15
+  projection_lr_scale: 1.0
+  arcface_lr_scale: 1.0
+  freeze_backbone_epochs: 1
+  init_from_stage2_encoder: true
+  include_real_train_for_adaptation: true
+  include_filtered_synthetic_for_adaptation: true
+  adaptation_val_fraction: 0.20
+  adaptation_min_val_images_per_id: 2
+  adaptation_max_real_val_images_per_id: 2
+  adaptation_max_real_train_images_per_id: 8
+  adaptation_max_synthetic_train_images_per_id: null
+  prefer_stage2_if_no_internal_val_gain: true
+  test_datasets: ["EarVN1.0"]
+  allow_encoder_fallback: true
+  use_center_crop_tta: true
+  center_crop_tta_fraction: 0.92
+  min_synthetic_train_ids: 2
+  min_synthetic_train_images: 8
+  metrics:
+    - rank1
+    - eer
+    - tar_at_far_0_1
+
+external_benchmark:
+  data_root: "./test_data"
+  datasets:
+    EarVN1: "EarVN1"
+    AMI: "AMI"
+    IITDelhi: "IITDelhi"
+    UERC: "UERC"
+  dataset_keys: ["EarVN1", "AMI", "IITDelhi", "UERC"]
+  output_subdir: "external_benchmark"
+  device: "cuda"
+  embedding_batch_size: 8
+  use_amp: true
+  cpu_fallback_on_oom: true
+  clear_cache_every_n_batches: 16
+  image_size: 224
+  use_center_crop_tta: true
+  center_crop_tta_fraction: 0.92
+  min_images_per_id: 2
+  max_images_per_id: 12
+  gallery_images_per_id: 1
+  probe_images_per_id: null
+  max_genuine_pairs: 20000
+  max_impostor_pairs: 20000
+  seed: 42
+  models: {}
+  quality_rank_selection: true
+  selection_pool_per_id: 36
+  use_horizontal_flip_tta: true
+  horizontal_flip_tta_known_side_threshold: 0.15
+  force_horizontal_flip_tta_datasets: []
+  use_side_model_for_canonicalization: true
+  side_model_min_confidence: 0.55
+  side_model_image_size: 96
+  enable_fusion: true
+  fusion_mode: "concat"
+  fusion_weights:
+    identification_stage2: 1.0
+    verification_stage7: 1.0
+  quality_gate:
+    enabled: true
+    datasets: ["UERC"]
+    top_fraction: 0.50
+    min_images_per_id: 2
+    max_images_per_id: null
+
+
+experiment:
+  name: "earsynth_id_v4"
+  wandb_project: "earsynth"
+  wandb_entity: null
+  log_every_n_steps: 50
+  save_every_n_epochs: 5
+  device: "cuda"

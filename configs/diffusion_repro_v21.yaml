@@ -1,0 +1,31 @@
+inherit_from: "v21_protocol_study.yaml"
+
+paths:
+  output_root: "./outputs/earsynth_diffusion_v21"
+
+synthetic:
+  mode: "diffusion_anchor"
+
+anchoring:
+  num_synthetic_ids: 192
+  images_per_id: 8
+  anchor_strategy: "manifold_mixup"
+  min_anchor_cosine_distance_to_real: 0.10
+  max_anchor_cosine_distance_to_real: 0.28
+  min_anchor_pairwise_cosine_distance: 0.08
+  intra_id_epsilon: 0.02
+
+diffusion:
+  batch_size: 2
+  gradient_accumulation_steps: 8
+  id_loss_max_samples_per_batch: 1
+  epochs: 12
+  fp16: true
+  gradient_checkpointing: true
+  xformers: false
+  local_files_only: false
+  generation_image_size: 128
+  save_image_size: 224
+  num_candidates_per_variant: 5
+  num_inference_steps: 50
+  guidance_scale: 5.5
