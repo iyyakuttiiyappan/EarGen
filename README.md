@@ -46,12 +46,4 @@ Tested on one NVIDIA RTX 4090 (24 GB) with CUDA 13. The datasets and pretrained 
 
 EarGen generates new images of its 131 *training* identities, not new identities. Its samples are therefore not anonymized: treat them as biometric data of the real subjects, under the licenses of the source datasets.
 
-## Citation
 
-```bibtex
-@inproceedings{eargen2026,
-  title     = {Diffusion-Generated Synthetic Ear Images for Cross-Dataset Recognition},
-  booktitle = {IEEE International Joint Conference on Biometrics (IJCB)},
-  year      = {2026}
-}
-```
